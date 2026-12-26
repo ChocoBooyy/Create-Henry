@@ -22,7 +22,8 @@ public class MilkshakeItem extends Item {
         var result = super.finishUsingItem(stack, level, livingEntity);
         if (livingEntity instanceof Player player && !player.getAbilities().instabuild) {
             if (result.isEmpty()) return Items.GLASS_BOTTLE.getDefaultInstance();
-            else player.getInventory().add(Items.GLASS_BOTTLE.getDefaultInstance());
+            var bottle = Items.GLASS_BOTTLE.getDefaultInstance();
+            if (!player.getInventory().add(bottle)) player.drop(bottle, false);
         }
         return result;
     }
