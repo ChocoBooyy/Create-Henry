@@ -19,6 +19,9 @@ public class HenryLangPartial {
         consume(consumer, "create_henry.recipe.fan_withering", "Bulk Withering");
         consume(consumer, "create_henry.recipe.fan_dragon_breathing", "Bulk Dragon Breathing");
         consume(consumer, "itemGroup.create_henry.base", "Create: Henry");
+        // Industrial Brake value panel and goggle tooltip
+        consume(consumer, "create_henry.industrial_brake.drawn_stress", "SU Drawn");
+        consume(consumer, "create_henry.gui.goggles.at_selected_stress", "at current selected stress");
         // Multimeter display link: speed source
         consume(consumer, "create_henry.display_source.multimeter_speed", "Multimeter Speed (RPM)");
         consume(consumer, "create_henry.display_source.multimeter_speed.absolute", "Ignore Direction");
