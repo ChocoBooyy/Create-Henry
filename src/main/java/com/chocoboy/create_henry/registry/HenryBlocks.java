@@ -27,6 +27,7 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -53,6 +54,7 @@ import com.chocoboy.create_henry.content.blocks.logistics.fluid_hatch.FluidHatch
 import com.chocoboy.create_henry.content.blocks.logistics.smart_hopper.SmartHopperBlock;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.api.behaviour.display.DisplaySource.displaySource;
@@ -329,6 +331,17 @@ public class HenryBlocks {
 			.transform(customItemModel())
 			.register();
 
+	// Henry blocks that act as fan processing catalysts, one per processing type
+	public static final BlockEntry<HenryBlock> WASHING_HENRY = henryCatalyst("washing", MapColor.COLOR_LIGHT_BLUE, () -> Items.WATER_BUCKET);
+	public static final BlockEntry<HenryBlock> BLASTING_HENRY = henryCatalyst("blasting", MapColor.COLOR_ORANGE, () -> Items.LAVA_BUCKET);
+	public static final BlockEntry<HenryBlock> SMOKING_HENRY = henryCatalyst("smoking", MapColor.STONE, () -> Items.CAMPFIRE);
+	public static final BlockEntry<HenryBlock> HAUNTING_HENRY = henryCatalyst("haunting", MapColor.COLOR_BROWN, () -> Items.SOUL_CAMPFIRE);
+	public static final BlockEntry<HenryBlock> SANDING_HENRY = henryCatalyst("sanding", MapColor.SAND, () -> Items.SAND);
+	public static final BlockEntry<HenryBlock> FREEZING_HENRY = henryCatalyst("freezing", MapColor.SNOW, () -> Items.POWDER_SNOW_BUCKET);
+	public static final BlockEntry<HenryBlock> SEETHING_HENRY = henryCatalyst("seething", MapColor.COLOR_BLUE, () -> AllBlocks.BLAZE_BURNER.get(), () -> AllItems.BLAZE_CAKE.get());
+	public static final BlockEntry<HenryBlock> WITHERING_HENRY = henryCatalyst("withering", MapColor.COLOR_GRAY, () -> Items.WITHER_ROSE);
+	public static final BlockEntry<HenryBlock> DRAGON_BREATHING_HENRY = henryCatalyst("dragon_breathing", MapColor.COLOR_PURPLE, () -> Items.DRAGON_BREATH);
+
 	public static final BlockEntry<RollTableBlock> ROLL_TABLE = REGISTRATE
 			.block("roll_table", RollTableBlock::new)
 			.initialProperties(SharedProperties::stone)
@@ -392,6 +405,31 @@ public class HenryBlocks {
 
 	private static String getHopperSuffix(Direction dir) {
 		return dir == Direction.DOWN ? "" : dir.getName();
+	}
+
+	// Registers a Henry catalyst: crafted from the Henry Block plus the catalyst items of its fan type
+	@SafeVarargs
+	private static BlockEntry<HenryBlock> henryCatalyst(String type, MapColor color, Supplier<ItemLike>... catalysts) {
+		return REGISTRATE.block(type + "_henry", HenryBlock::new)
+				.properties(p -> p
+						.mapColor(color)
+						.strength(0.5f, 1.5f)
+						.sound(SoundType.WOOL)
+				)
+				.recipe((c, p) -> {
+					ShapelessRecipeBuilder recipe = ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get(), 1)
+							.requires(HENRY_BLOCK.get());
+					for (Supplier<ItemLike> catalyst : catalysts)
+						recipe.requires(catalyst.get());
+					save(recipe.unlockedBy("has_henry_block", has(HENRY_BLOCK.get())), p, "crafting/" + c.getName());
+				})
+				.blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
+						.withExistingParent(c.getName(), p.modLoc("block/henry_catalyst/block"))
+						.texture("1", p.modLoc("block/henry_catalyst/" + type))
+						.texture("bottom", p.modLoc("block/henry_catalyst/" + type + "_bottom"))
+						.texture("particle", p.modLoc("block/henry_catalyst/" + type))))
+				.simpleItem()
+				.register();
 	}
 
 	// Saves with default unlock (has the block being registered) and default path (crafting/<name>)

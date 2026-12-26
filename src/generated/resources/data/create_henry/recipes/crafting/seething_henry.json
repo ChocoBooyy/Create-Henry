@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_henry:henry_block"
+    },
+    {
+      "item": "create:blaze_burner"
+    },
+    {
+      "item": "create:blaze_cake"
+    }
+  ],
+  "result": {
+    "item": "create_henry:seething_henry"
+  }
+}

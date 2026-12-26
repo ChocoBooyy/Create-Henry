@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
+    "create_henry:washing_henry",
+    "create_henry:blasting_henry",
+    "create_henry:smoking_henry",
+    "create_henry:haunting_henry",
     "#create_henry:fan_processing_catalysts/sanding",
     "#create_henry:fan_processing_catalysts/freezing",
     "#create_henry:fan_processing_catalysts/seething",

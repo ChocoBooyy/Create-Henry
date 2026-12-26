@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create:blaze_burner"
+    "create:blaze_burner",
+    "create_henry:seething_henry"
   ]
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "minecraft:wither_rose"
+    "minecraft:wither_rose",
+    "create_henry:withering_henry"
   ]
 }

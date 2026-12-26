@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "minecraft:powder_snow"
+    "minecraft:powder_snow",
+    "create_henry:freezing_henry"
   ]
 }
