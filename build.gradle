@@ -90,9 +90,10 @@ repositories {
         url = 'https://maven.tterrag.com/'
     }
     maven {
-        // Registrate
+        // Registrate mirror. Only asked for Registrate: it answers 502 for other libraries, which stops Gradle
         name = 'ithundxr maven'
         url = "https://maven.ithundxr.dev/mirror"
+        content { includeGroup("com.tterrag.registrate") }
     }
     maven {
         // ForgeConfigAPIPort
