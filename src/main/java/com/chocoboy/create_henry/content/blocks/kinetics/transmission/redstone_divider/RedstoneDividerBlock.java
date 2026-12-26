@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,13 +32,23 @@ public class RedstoneDividerBlock extends AbstractEncasedShaftBlock implements I
     }
 
     @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        return state == null ? null : setNewPower(state, context.getLevel(), context.getClickedPos());
+    }
+
+    @Override
     public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
         super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
         if (pLevel.isClientSide)
             return;
 
+        BlockState newState = setNewPower(pState, pLevel, pPos);
+        if (newState == pState)
+            return;
+
         detachKinetics(pLevel, pPos, true);
-        pLevel.setBlock(pPos, setNewPower(pState, pLevel, pPos), 2);
+        pLevel.setBlock(pPos, newState, 2);
     }
 
     protected BlockState setNewPower(BlockState pState, Level pLevel, BlockPos pPos) {
