@@ -1,6 +1,7 @@
 package com.chocoboy.create_henry.content.blocks.logistics.smart_hopper;
 
 import com.chocoboy.create_henry.registry.HenryBlockEntityTypes;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -79,11 +80,25 @@ public class SmartHopperBlock extends Block implements IWrenchable, IBE<SmartHop
 
     @Override
     public @NotNull InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // Leave the top and bottom to the wrench, which turns the spout
+        if (AllItems.WRENCH.isIn(player.getItemInHand(hand)) && hit.getDirection().getAxis() == Direction.Axis.Y)
+            return InteractionResult.PASS;
         if (!level.isClientSide) {
             if (level.getBlockEntity(pos) instanceof SmartHopperBlockEntity be) player.openMenu(be);
             return InteractionResult.CONSUME;
         }
         return InteractionResult.SUCCESS;
+    }
+
+    // Create's own rotation does not know the hopper's facing property
+    @Override
+    public BlockState getRotatedBlockState(BlockState state, Direction targetedFace) {
+        var facing = state.getValue(FACING);
+        return state.setValue(FACING, switch (facing) {
+            case DOWN -> Direction.NORTH;
+            case WEST -> Direction.DOWN;
+            default -> facing.getClockWise();
+        });
     }
 
     @Override
@@ -165,7 +180,7 @@ public class SmartHopperBlock extends Block implements IWrenchable, IBE<SmartHop
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!(entity instanceof ItemEntity itemEntity)) return;
+        if (level.isClientSide || !(entity instanceof ItemEntity itemEntity)) return;
         if (!(level.getBlockEntity(pos) instanceof SmartHopperBlockEntity be)) return;
         if (be.inv == null) return;
         var stack = itemEntity.getItem();

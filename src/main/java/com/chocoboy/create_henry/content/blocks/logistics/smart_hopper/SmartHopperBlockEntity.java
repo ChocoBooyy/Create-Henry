@@ -80,8 +80,11 @@ public class SmartHopperBlockEntity extends SmartBlockEntity implements MenuProv
         int count = getExtractionAmount();
         var mode = getExtractionMode();
 
-        if (mode == ItemHelper.ExtractionCountMode.UPTO || !ItemHelper.extract(source, canAccept, mode, count, true).isEmpty()) {
-            var extracted = ItemHelper.extract(source, canAccept, mode, count, false);
+        var available = ItemHelper.extract(source, canAccept, mode, count, true);
+        // Only take what fits: whatever is left over after the extraction would be lost
+        int fitting = available.isEmpty() ? 0 : available.getCount() - insertStacked(inv, available, true).getCount();
+        if (fitting > 0 && (mode == ItemHelper.ExtractionCountMode.UPTO || fitting == available.getCount())) {
+            var extracted = ItemHelper.extract(source, s -> ItemStack.isSameItemSameTags(s, available), mode, fitting, false);
             if (!extracted.isEmpty()) {
                 insertItem(extracted, false);
                 return;
@@ -169,7 +172,7 @@ public class SmartHopperBlockEntity extends SmartBlockEntity implements MenuProv
     @Override
     public void setChanged() {
         super.setChanged();
-        inv.setChanged();
+        if (inv != null) inv.updateAccess();
     }
 
     @Override
@@ -182,6 +185,7 @@ public class SmartHopperBlockEntity extends SmartBlockEntity implements MenuProv
     protected void read(CompoundTag tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         inv.load(tag);
+        inv.updateAccess();
     }
 
     @Override
