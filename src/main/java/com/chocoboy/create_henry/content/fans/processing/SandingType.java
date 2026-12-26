@@ -157,6 +157,8 @@ public final class SandingType extends AbstractFanProcessingType {
 
     @Override
     public void affectEntity(Entity entity, Level level) {
+        if (level.isClientSide) return;
+
         if (entity instanceof Zombie zombie && !(entity instanceof Husk))
             transformEntity(zombie, EntityType.HUSK,
                     "CreateSanding",
