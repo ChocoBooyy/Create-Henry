@@ -1,0 +1,8 @@
+{
+  "parent": "create_henry:block/henry_catalyst/block",
+  "textures": {
+    "1": "create_henry:block/henry_catalyst/blasting",
+    "bottom": "create_henry:block/henry_catalyst/blasting_bottom",
+    "particle": "create_henry:block/henry_catalyst/blasting"
+  }
+}

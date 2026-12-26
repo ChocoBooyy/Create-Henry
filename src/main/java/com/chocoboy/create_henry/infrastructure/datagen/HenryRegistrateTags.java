@@ -124,14 +124,17 @@ public class HenryRegistrateTags {
                 .add(Blocks.NETHERITE_BLOCK, Blocks.REINFORCED_DEEPSLATE, Blocks.DRAGON_EGG, Blocks.END_PORTAL, Blocks.BEACON);
 
         prov.tag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SANDING.tag)
-                .add(Blocks.SAND, Blocks.RED_SAND);
+                .add(Blocks.SAND, Blocks.RED_SAND)
+                .add(HenryBlocks.SANDING_HENRY.get());
 
         prov.tag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_FREEZING.tag)
-                .add(Blocks.POWDER_SNOW);
+                .add(Blocks.POWDER_SNOW)
+                .add(HenryBlocks.FREEZING_HENRY.get());
 
         var seething = prov
                 .tag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SEETHING.tag)
-                .add(AllBlocks.BLAZE_BURNER.get());
+                .add(AllBlocks.BLAZE_BURNER.get())
+                .add(HenryBlocks.SEETHING_HENRY.get());
 
         // Compat
         // Add the createaddition blaze burner if the mod is loaded
@@ -142,13 +145,28 @@ public class HenryRegistrateTags {
         }
 
         prov.tag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_WITHERING.tag)
-                .add(Blocks.WITHER_ROSE);
+                .add(Blocks.WITHER_ROSE)
+                .add(HenryBlocks.WITHERING_HENRY.get());
 
         prov.tag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_DRAGON_BREATHING.tag)
                 .add(Blocks.DRAGON_HEAD)
-                .add(Blocks.DRAGON_WALL_HEAD);
+                .add(Blocks.DRAGON_WALL_HEAD)
+                .add(HenryBlocks.DRAGON_BREATHING_HENRY.get());
+
+        prov.tag(AllTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SPLASHING.tag)
+                .add(HenryBlocks.WASHING_HENRY.get());
+        prov.tag(AllTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_BLASTING.tag)
+                .add(HenryBlocks.BLASTING_HENRY.get());
+        prov.tag(AllTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SMOKING.tag)
+                .add(HenryBlocks.SMOKING_HENRY.get());
+        prov.tag(AllTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_HAUNTING.tag)
+                .add(HenryBlocks.HAUNTING_HENRY.get());
 
         prov.tag(AllTags.AllBlockTags.FAN_TRANSPARENT.tag)
+                .add(HenryBlocks.WASHING_HENRY.get())
+                .add(HenryBlocks.BLASTING_HENRY.get())
+                .add(HenryBlocks.SMOKING_HENRY.get())
+                .add(HenryBlocks.HAUNTING_HENRY.get())
                 .addTag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SANDING.tag)
                 .addTag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_FREEZING.tag)
                 .addTag(HenryTags.AllBlockTags.FAN_PROCESSING_CATALYSTS_SEETHING.tag)
