@@ -18,7 +18,10 @@ repositories {
     maven { url = "https://maven.parchmentmc.org" } // Parchment mappings
 
     maven { url = "https://maven.createmod.net" } // Catnip, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate mirror
+    maven { // Registrate mirror. Only asked for Registrate: it answers 502 for the Fabric libraries, which stops Gradle
+        url = "https://maven.ithundxr.dev/mirror"
+        content { includeGroup("com.tterrag.registrate") }
+    }
     maven { url = "https://mvn.devos.one/releases" } // Porting Lib releases
     maven { url = "https://mvn.devos.one/snapshots" } // Registrate (Create fork) + Porting Lib snapshots
     maven { url = "https://maven.jamieswhiteshirt.com/libs-release" } // Reach Entity Attributes (Porting Lib transitive)
