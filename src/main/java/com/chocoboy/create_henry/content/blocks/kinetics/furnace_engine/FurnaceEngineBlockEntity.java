@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -55,6 +56,12 @@ public class FurnaceEngineBlockEntity extends SmartBlockEntity {
             this.onDirectionChanged();
         });
         behaviours.add(this.movementDirection);
+        registerAwardables(behaviours, AllAdvancements.STEAM_ENGINE);
+    }
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        return super.createRenderBoundingBox().inflate(2);
     }
 
     @Override
@@ -62,6 +69,12 @@ public class FurnaceEngineBlockEntity extends SmartBlockEntity {
         super.tick();
         PoweredFlywheelBlockEntity flywheel = this.getFlywheel();
         AbstractFurnaceBlockEntity furnace = this.getFurnace();
+        if (this.level.isClientSide && !this.isVirtual()) {
+            // The furnace's cooking progress is not sent to the client, so only the server drives the flywheel
+            if (furnace != null && flywheel != null)
+                EnvExecutor.runWhenOn(EnvType.CLIENT, () -> this::spawnParticles);
+            return;
+        }
 
         if (furnace != null && flywheel != null) {
             float efficiency = furnace.cookingProgress > 0 && furnace.cookingTotalTime > 0 ? 1.0f : 0.0f;

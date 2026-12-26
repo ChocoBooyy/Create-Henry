@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.phys.AABB;
 
 public class PoweredFlywheelBlockEntity extends GeneratingKineticBlockEntity {
 
@@ -34,6 +35,11 @@ public class PoweredFlywheelBlockEntity extends GeneratingKineticBlockEntity {
 		super(typeIn, pos, state);
 		movementDirection = 1;
 		initialTicks = 3;
+	}
+
+	@Override
+	protected AABB createRenderBoundingBox() {
+		return super.createRenderBoundingBox().inflate(2);
 	}
 
 	@Override

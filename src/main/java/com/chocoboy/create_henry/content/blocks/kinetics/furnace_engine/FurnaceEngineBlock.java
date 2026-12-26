@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.content.kinetics.flywheel.FlywheelBlock;
+import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createmod.catnip.data.Iterate;
@@ -15,13 +16,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
@@ -110,6 +114,20 @@ public class FurnaceEngineBlock extends FaceAttachedHorizontalDirectionalBlock i
         return InteractionResult.PASS;
     }
 
+    @Override
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
+                                  LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        return super.updateShape(state, direction, neighbourState, level, pos, neighbourPos);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        AdvancementBehaviour.setPlacedBy(level, pos, placer);
+    }
+
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -124,6 +142,8 @@ public class FurnaceEngineBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     private static InteractionResult usingFurnaceEngineOnFurnacePreventsGUI(Player player, Level level,
                                                                            InteractionHand hand, BlockHitResult ray) {
+        if (player.isSpectator())
+            return InteractionResult.PASS;
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof BlockItem blockItem))
             return InteractionResult.PASS;
@@ -137,7 +157,7 @@ public class FurnaceEngineBlock extends FaceAttachedHorizontalDirectionalBlock i
         // success to swing the arm and suppress the furnace screen.
         if (level.isClientSide)
             return InteractionResult.SUCCESS;
-        return blockItem.place(new BlockPlaceContext(player, hand, stack, ray));
+        return stack.useOn(new UseOnContext(player, hand, ray));
     }
 
     @Override
@@ -167,85 +187,85 @@ public class FurnaceEngineBlock extends FaceAttachedHorizontalDirectionalBlock i
         return HenryBlockEntityTypes.FURNACE_ENGINE.get();
     }
 
+    // FLOOR attachment, facing Z-axis (north/south)
+    private static final VoxelShape UP_Z = Stream.of(
+            Block.box(1.5, 3, 3, 14.5, 14, 13),       // Main body
+            Block.box(0, 6, 5, 1.5, 12, 11),          // Left boxe
+            Block.box(-1, -5, -1, 17, 3, 17),         // Support brace
+            Block.box(14.5, 6, 5, 16, 12, 11)         // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // FLOOR attachment, facing X-axis (east/west)
+    private static final VoxelShape UP_X = Stream.of(
+            Block.box(  3,  3,  1.5,  13, 14, 14.5),  // Main body
+            Block.box(  5,  6, 14.5,  11, 12,   16),  // Left boxe
+            Block.box( -1, -5,  -1,  17,  3,   17),   // Support brace
+            Block.box(  5,  6,   0,  11, 12,  1.5)    // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // CEILING attachment, facing Z-axis (north/south)
+    private static final VoxelShape DOWN_Z = Stream.of(
+            Block.box( 1.5, 2,  3,   14.5, 13, 13),   // Main body
+            Block.box(   0, 4,  5,    1.5, 10, 11),   // Right boxe
+            Block.box(  -1,13, -1,   17,  21, 17),    // Support brace
+            Block.box(14.5, 4,  5,   16,  10, 11)     // Left boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // CEILING attachment, facing X-axis (east/west)
+    private static final VoxelShape DOWN_X = Stream.of(
+            Block.box(  3,  2,  1.5,  13, 13, 14.5),    // Main body
+            Block.box(  5,  4, 14.5,  11, 10, 16),      // Left boxe
+            Block.box( -1, 13,   -1,  17, 21, 17),      // Back support
+            Block.box(  5,  4,   0,  11, 10,  1.5)      // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // WALL attachment, facing NORTH
+    private static final VoxelShape WALL_NORTH = Stream.of(
+            Block.box(1.5, 3, 2, 14.5, 13, 13),     // Main body
+            Block.box(0, 5, 4, 1.5, 11, 10),        // Left boxe
+            Block.box(-1, -1, 13, 17, 17, 21),      // Back support
+            Block.box(14.5, 5, 4, 16, 11, 10)       // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // WALL attachment, facing SOUTH
+    private static final VoxelShape WALL_SOUTH = Stream.of(
+            Block.box(  1.5, 3,   3,   14.5, 13, 14),   // Main body
+            Block.box( 14.5, 5,   6,   16,   11, 12),   // Left boxe
+            Block.box(  -1, -1, -5,   17,   17,  3),    // Back support
+            Block.box(    0, 5,   6,    1.5, 11, 12)    // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // WALL attachment, facing EAST
+    private static final VoxelShape WALL_EAST = Stream.of(
+            Block.box(3, 3, 1.5, 14, 13, 14.5),       // Main body
+            Block.box(6, 5, 0, 12, 11, 1.5),          // Left boxe
+            Block.box(-5, -1, -1, 3, 17, 17),         // Back support
+            Block.box(6, 5, 14.5, 12, 11, 16)         // Right boxe
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
+    // WALL attachment, facing WEST
+    private static final VoxelShape WALL_WEST = Stream.of(
+            Block.box(2,  3,  1.5, 13, 13, 14.5),   // Main body
+            Block.box(4,  5, 14.5, 10, 11, 16),     // Left box
+            Block.box(13, -1,  -1, 21, 17, 17),     // Back support
+            Block.box(4,  5,   0, 10, 11,  1.5)     // Right box
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
+
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        // FLOOR attachment, facing Z-axis (north/south)
-        VoxelShape up_z = Stream.of(
-                Block.box(1.5, 3, 3, 14.5, 14, 13),       // Main body
-                Block.box(0, 6, 5, 1.5, 12, 11),          // Left boxe
-                Block.box(-1, -5, -1, 17, 3, 17),         // Support brace
-                Block.box(14.5, 6, 5, 16, 12, 11)         // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // FLOOR attachment, facing X-axis (east/west)
-        VoxelShape up_x = Stream.of(
-                Block.box(  3,  3,  1.5,  13, 14, 14.5),  // Main body
-                Block.box(  5,  6, 14.5,  11, 12,   16),  // Left boxe
-                Block.box( -1, -5,  -1,  17,  3,   17),   // Support brace
-                Block.box(  5,  6,   0,  11, 12,  1.5)    // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // CEILING attachment, facing Z-axis (north/south)
-        VoxelShape down_z = Stream.of(
-                Block.box( 1.5, 2,  3,   14.5, 13, 13),   // Main body
-                Block.box(   0, 4,  5,    1.5, 10, 11),   // Right boxe
-                Block.box(  -1,13, -1,   17,  21, 17),    // Support brace
-                Block.box(14.5, 4,  5,   16,  10, 11)     // Left boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // CEILING attachment, facing X-axis (east/west)
-        VoxelShape down_x = Stream.of(
-                Block.box(  3,  2,  1.5,  13, 13, 14.5),    // Main body
-                Block.box(  5,  4, 14.5,  11, 10, 16),      // Left boxe
-                Block.box( -1, 13,   -1,  17, 21, 17),      // Back support
-                Block.box(  5,  4,   0,  11, 10,  1.5)      // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // WALL attachment, facing NORTH
-        VoxelShape wall_north = Stream.of(
-                Block.box(1.5, 3, 2, 14.5, 13, 13),     // Main body
-                Block.box(0, 5, 4, 1.5, 11, 10),        // Left boxe
-                Block.box(-1, -1, 13, 17, 17, 21),      // Back support
-                Block.box(14.5, 5, 4, 16, 11, 10)       // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // WALL attachment, facing SOUTH
-        VoxelShape wall_south = Stream.of(
-                Block.box(  1.5, 3,   3,   14.5, 13, 14),   // Main body
-                Block.box( 14.5, 5,   6,   16,   11, 12),   // Left boxe
-                Block.box(  -1, -1, -5,   17,   17,  3),    // Back support
-                Block.box(    0, 5,   6,    1.5, 11, 12)    // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // WALL attachment, facing EAST
-        VoxelShape wall_east = Stream.of(
-                Block.box(3, 3, 1.5, 14, 13, 14.5),       // Main body
-                Block.box(6, 5, 0, 12, 11, 1.5),          // Left boxe
-                Block.box(-5, -1, -1, 3, 17, 17),         // Back support
-                Block.box(6, 5, 14.5, 12, 11, 16)         // Right boxe
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-        // WALL attachment, facing WEST
-        VoxelShape wall_west = Stream.of(
-                Block.box(2,  3,  1.5, 13, 13, 14.5),   // Main body
-                Block.box(4,  5, 14.5, 10, 11, 16),     // Left box
-                Block.box(13, -1,  -1, 21, 17, 17),     // Back support
-                Block.box(4,  5,   0, 10, 11,  1.5)     // Right box
-        ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
         // Determine attachment face (ceiling, floor, or wall) and block facing direction
         AttachFace face = pState.getValue(FACE);
         Direction direction = pState.getValue(FACING);
 
         // Return the matching shape based on attachment + facing
         return face == AttachFace.CEILING
-                ? (direction.getAxis() == Direction.Axis.X ? down_x : down_z)
+                ? (direction.getAxis() == Direction.Axis.X ? DOWN_X : DOWN_Z)
                 : face == AttachFace.FLOOR
-                ? (direction.getAxis() == Direction.Axis.X ? up_x   : up_z)
-                : direction == Direction.NORTH ? wall_north
-                : direction == Direction.SOUTH ? wall_south
-                : direction == Direction.EAST  ? wall_east
-                : wall_west;
+                ? (direction.getAxis() == Direction.Axis.X ? UP_X   : UP_Z)
+                : direction == Direction.NORTH ? WALL_NORTH
+                : direction == Direction.SOUTH ? WALL_SOUTH
+                : direction == Direction.EAST  ? WALL_EAST
+                : WALL_WEST;
     }
 
     @Override
