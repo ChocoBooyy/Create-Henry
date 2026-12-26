@@ -103,7 +103,7 @@ public class HydraulicPressBlockEntity extends MechanicalPressBlockEntity {
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-        if (cap == ForgeCapabilities.FLUID_HANDLER &&
+        if (cap == ForgeCapabilities.FLUID_HANDLER && side != null &&
                 side.getAxis() == getBlockState().getValue(HydraulicPressBlock.HORIZONTAL_FACING).getClockWise().getAxis() &&
                 side.getAxis() != Direction.Axis.Y)
             return tank.getCapability()
