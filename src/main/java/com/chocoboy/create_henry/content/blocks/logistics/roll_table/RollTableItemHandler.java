@@ -2,11 +2,13 @@ package com.chocoboy.create_henry.content.blocks.logistics.roll_table;
 
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
-public class RollTableItemHandler extends SingleStackStorage {
+public class RollTableItemHandler implements SingleSlotStorage<ItemVariant> {
 
     private final RollTableBlockEntity be;
     private final Direction side;
@@ -17,35 +19,52 @@ public class RollTableItemHandler extends SingleStackStorage {
     }
 
     @Override
-    protected ItemStack getStack() {
-        return be.getHeldItemStack();
+    public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+        StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+        if (!be.getHeldItemStack().isEmpty()) return 0;
+
+        int inserted = (int) Math.min(maxAmount, resource.getItem().getMaxStackSize());
+        if (inserted == 0) return 0;
+
+        be.heldItemSnapshots.updateSnapshots(transaction);
+        TransportedItemStack heldItem = new TransportedItemStack(resource.toStack(inserted));
+        heldItem.prevBeltPosition = 0;
+        be.setHeldItem(heldItem, side.getOpposite());
+        return inserted;
     }
 
     @Override
-    protected void setStack(ItemStack stack) {
-        if (stack.isEmpty()) {
-            be.heldItem = null;
-        } else if (be.heldItem == null) {
-            TransportedItemStack heldItem = new TransportedItemStack(stack);
-            heldItem.prevBeltPosition = 0;
-            be.setHeldItem(heldItem, side.getOpposite());
-        } else {
-            be.heldItem.stack = stack;
-        }
+    public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+        StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+        ItemStack held = be.getHeldItemStack();
+        if (!resource.matches(held)) return 0;
+
+        int extracted = (int) Math.min(maxAmount, held.getCount());
+        if (extracted == 0) return 0;
+
+        be.heldItemSnapshots.updateSnapshots(transaction);
+        if (extracted == held.getCount()) be.heldItem = null;
+        else be.heldItem.stack = held.copyWithCount(held.getCount() - extracted);
+        return extracted;
     }
 
     @Override
-    protected boolean canInsert(ItemVariant resource) {
+    public boolean isResourceBlank() {
         return be.getHeldItemStack().isEmpty();
     }
 
     @Override
-    protected int getCapacity(ItemVariant variant) {
-        return Math.min(64, variant.getItem().getMaxStackSize());
+    public ItemVariant getResource() {
+        return ItemVariant.of(be.getHeldItemStack());
     }
 
     @Override
-    protected void onFinalCommit() {
-        be.notifyUpdate();
+    public long getAmount() {
+        return be.getHeldItemStack().getCount();
+    }
+
+    @Override
+    public long getCapacity() {
+        return isResourceBlank() ? 64 : be.getHeldItemStack().getMaxStackSize();
     }
 }

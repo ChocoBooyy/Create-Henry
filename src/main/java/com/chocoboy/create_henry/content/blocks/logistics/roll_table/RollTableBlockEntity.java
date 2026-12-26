@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.VecHelper;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +32,25 @@ public class RollTableBlockEntity extends SmartBlockEntity {
 
     TransportedItemStack heldItem;
     Map<Direction, RollTableItemHandler> itemHandlers;
+
+    // Restores the item with its position and direction when a transfer is only simulated or cancelled,
+    // otherwise every hopper or funnel that looks at the table sends the item back to the start
+    final SnapshotParticipant<TransportedItemStack> heldItemSnapshots = new SnapshotParticipant<>() {
+        @Override
+        protected TransportedItemStack createSnapshot() {
+            return heldItem == null ? TransportedItemStack.EMPTY : heldItem.fullCopy();
+        }
+
+        @Override
+        protected void readSnapshot(TransportedItemStack snapshot) {
+            heldItem = snapshot == TransportedItemStack.EMPTY ? null : snapshot;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            notifyUpdate();
+        }
+    };
 
     public RollTableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
