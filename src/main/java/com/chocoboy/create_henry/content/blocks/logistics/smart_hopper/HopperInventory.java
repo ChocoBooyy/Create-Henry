@@ -1,7 +1,6 @@
 package com.chocoboy.create_henry.content.blocks.logistics.smart_hopper;
 
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -12,12 +11,18 @@ public class HopperInventory extends BlockEntityInventory<SmartHopperBlockEntity
         super(slots, blockEntity, 64, true);
     }
 
-    @Override
-    public void setChanged() {
+    // Recomputed whenever the hopper changes or loads: a powered hopper is locked for other inventories
+    public void updateAccess() {
         var state = blockEntity.getBlockState();
         var flag = state.hasProperty(SmartHopperBlock.POWERED) && !state.getValue(SmartHopperBlock.POWERED);
         extractionAllowed = flag;
         insertionAllowed = flag;
+    }
+
+    // The menu edits stacks in place and only reports it here, so pass it on to the block to get it saved
+    @Override
+    public void setChanged() {
+        blockEntity.setChanged();
     }
 
     @Override
@@ -33,11 +38,6 @@ public class HopperInventory extends BlockEntityInventory<SmartHopperBlockEntity
         if (!stack.isEmpty() && stack.getCount() > max) stack.setCount(max);
         setChanged();
         onContentsChanged(slot);
-    }
-
-    @Override
-    public @NotNull ItemStack removeItem(int slot, int count) {
-        return ContainerHelper.removeItem(stacks, slot, count);
     }
 
     @Override

@@ -31,6 +31,7 @@ public abstract class BlockEntityInventory<BE extends SyncedBlockEntity> impleme
     }
 
     public void load(CompoundTag tag) {
+        clearContent();
         ContainerHelper.loadAllItems(tag, stacks);
     }
 
