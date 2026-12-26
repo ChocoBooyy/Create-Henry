@@ -1,8 +1,8 @@
 package com.chocoboy.create_henry.content.blocks.kinetics.hydraulic_press;
 
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,10 +34,7 @@ public class HydraulicPressBlock extends HorizontalKineticBlock implements IBE<H
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {
-        BlockState belowState = worldIn.getBlockState(pos.below());
-        return !AllBlocks.BASIN.has(belowState) ||
-                !AllBlocks.DEPOT.has(belowState) ||
-                !AllBlocks.BELT.has(belowState);
+        return !BasinBlock.isBasin(worldIn, pos.below());
     }
 
     @Override

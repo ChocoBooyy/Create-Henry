@@ -9,7 +9,6 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +29,6 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import com.chocoboy.create_henry.registry.HenryBlockEntityTypes;
 import com.chocoboy.create_henry.infrastructure.config.HenryConfigs;
 import org.jetbrains.annotations.Nullable;
@@ -52,34 +50,7 @@ public class HydraulicPressBlockEntity extends MechanicalPressBlockEntity {
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        LangBuilder mb = CreateLang.translate("generic.unit.millibuckets");
-        CreateLang.translate("gui.goggles.fluid_container")
-                .forGoggles(tooltip);
-
-        FluidStack fluidStack = tank.getPrimaryHandler().getFluid();
-        if (!fluidStack.isEmpty()) {
-            CreateLang.fluidName(fluidStack)
-                    .style(ChatFormatting.GRAY)
-                    .forGoggles(tooltip, 1);
-
-            CreateLang.builder()
-                    .add(CreateLang.number(fluidStack.getAmount())
-                            .add(mb)
-                            .style(ChatFormatting.GOLD))
-                    .text(ChatFormatting.GRAY, " / ")
-                    .add(CreateLang.number(tank.getPrimaryHandler().getCapacity())
-                            .add(mb)
-                            .style(ChatFormatting.DARK_GRAY))
-                    .forGoggles(tooltip, 1);
-
-        } else if (fluidStack.isEmpty()) {
-            CreateLang.translate("gui.goggles.fluid_container.capacity")
-                    .add(CreateLang.number(tank.getPrimaryHandler().getCapacity())
-                            .add(mb)
-                            .style(ChatFormatting.GOLD))
-                    .style(ChatFormatting.GRAY)
-                    .forGoggles(tooltip, 1);
-        }
+        containedFluidTooltip(tooltip, isPlayerSneaking, tank.getCapability());
 
         CreateLang.translate("tooltip.stressImpact")
                 .style(GRAY)
