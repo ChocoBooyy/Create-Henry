@@ -276,7 +276,6 @@ public class HenryBlocks {
 					.unlockedBy("has_kinetic_mechanism", has(HenryItems.KINETIC_MECHANISM.get())),
 				p, "crafting/kinetics/industrial_brake"))
 			.blockstate(new CreativeMotorGenerator()::generate)
-			.onRegister(HenryStressValues.setTakenSU(256, true))
 			.item()
 			.transform(customItemModel())
 			.register();

@@ -38,6 +38,8 @@
   "create_henry.display_source.multimeter_stress.percent": "Percentage of Capacity",
   "create_henry.display_source.multimeter_stress.progress_bar": "Progress Bar",
   "create_henry.display_source.multimeter_stress.remaining": "Remaining SU",
+  "create_henry.gui.goggles.at_selected_stress": "at current selected stress",
+  "create_henry.industrial_brake.drawn_stress": "SU Drawn",
   "create_henry.ponder.bore_block.header": "Mining through blocks with the Bore Block",
   "create_henry.ponder.bore_block.text_1": "The Bore Block destroys any block in its path when moved by a contraption",
   "create_henry.ponder.bore_block.text_2": "Blocks in its path are broken as the bore advances",
