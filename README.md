@@ -49,7 +49,8 @@
   Freezing<br/>
   Seething<br/>
   Withering<br/>
-  Dragon Breathing
+  Dragon Breathing<br/>
+  Catalyst Henrys: a Henry block for every fan type, including Create's own
 </p>
 
 <h3 align="center">Pressing</h3>
