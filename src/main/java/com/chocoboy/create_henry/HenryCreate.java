@@ -92,6 +92,8 @@ public class HenryCreate implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTING.register(startingServer -> {
             server = startingServer;
+            // The first data load happens before the server exists, so the reload listener skips it
+            SandingType.buildPolishCache(startingServer.getRecipeManager());
             HenryFluids.registerFluidInteractions();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(stoppedServer -> server = null);

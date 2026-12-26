@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -68,6 +69,8 @@ public final class DragonBreathingType extends AbstractFanProcessingType {
 
     @Override
     public void affectEntity(Entity entity, Level level) {
+        if (level.isClientSide) return;
+
         if (entity instanceof Silverfish silverfish) {
             transformEntity(silverfish, EntityType.ENDERMITE,
                     "CreateBreathing",
@@ -86,24 +89,20 @@ public final class DragonBreathingType extends AbstractFanProcessingType {
         }
     }
 
+    // Same search as the chorus fruit: up to 5 blocks away in any direction, onto solid ground with enough room
     private static void teleportRandomly(LivingEntity entity, Level level) {
         RandomSource rand = level.random;
-        double newX = entity.getX() + (rand.nextDouble() * 5) - 5;
-        double newY = Math.max(0, entity.getY() + (rand.nextDouble() * 2) - 2);
-        double newZ = entity.getZ() + (rand.nextDouble() * 5) - 5;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            double newX = entity.getX() + (rand.nextDouble() - 0.5) * 10;
+            double newY = Mth.clamp(entity.getY() + rand.nextInt(5) - 2,
+                    level.getMinBuildHeight(), level.getMaxBuildHeight() - 1);
+            double newZ = entity.getZ() + (rand.nextDouble() - 0.5) * 10;
+            if (entity.isPassenger()) entity.stopRiding();
+            if (!entity.randomTeleport(newX, newY, newZ, true)) continue;
 
-        entity.teleportTo(newX, newY, newZ);
-        level.playSound(null, newX, newY, newZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL,
-                1.0f, 1.0f + (float) (rand.nextGaussian() * 0.05));
-
-        for (int i = 0; i < 10; i++) {
-            level.addParticle(ParticleTypes.PORTAL,
-                    newX + (rand.nextDouble() - 0.5) * 2,
-                    newY + rand.nextDouble() * 2,
-                    newZ + (rand.nextDouble() - 0.5) * 2,
-                    (rand.nextDouble() - 0.5) * 2,
-                    (rand.nextDouble() - 0.5) * 2,
-                    (rand.nextDouble() - 0.5) * 2);
+            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.NEUTRAL, 1.0f, 1.0f + (float) (rand.nextGaussian() * 0.05));
+            return;
         }
     }
 }

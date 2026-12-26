@@ -94,7 +94,7 @@ public abstract class AbstractFanProcessingType implements FanProcessingType {
 
     /**
      * Progressively converts {@code from} into a {@code toType} entity over 50 ticks.
-     * Progress is stored in the entity's persistent data under {@code nbtKey}.
+     * Progress is kept in memory, see {@link #CONVERSION_PROGRESS}; {@code nbtKey} is only used on Forge.
      * Every 10 ticks, {@code progressSound} is played at an increasing pitch.
      * On completion, {@code finalSound} is played and the entity is replaced.
      */
