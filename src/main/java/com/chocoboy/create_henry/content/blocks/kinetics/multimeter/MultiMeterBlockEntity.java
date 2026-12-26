@@ -79,6 +79,7 @@ public class MultiMeterBlockEntity extends KineticBlockEntity implements IHaveGo
 
         if (getSpeed() == 0) {
             dialTargetSpeed = 0;
+            dialTargetStress = 0;
             setChanged();
             return;
         }
